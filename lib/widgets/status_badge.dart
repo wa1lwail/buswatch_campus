@@ -1,64 +1,32 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/report.dart';
+
+/// Petit badge coloré : PASSAGE, COMPLET, RETARD ou PANNE.
 class StatusBadge extends StatelessWidget {
   final String status;
 
-  const StatusBadge({
-    super.key,
-    required this.status,
-  });
+  const StatusBadge({super.key, required this.status});
 
   @override
   Widget build(BuildContext context) {
-
-    Color backgroundColor;
-    Color textColor;
-
-    switch (status.toUpperCase()) {
-
-      case 'PASSAGE':
-        backgroundColor = const Color(0xFFDCFCE7);
-        textColor = const Color(0xFF15803D);
-        break;
-
-      case 'COMPLET':
-        backgroundColor = const Color(0xFFFFEDD5);
-        textColor = const Color(0xFFC2410C);
-        break;
-
-      case 'RETARD':
-        backgroundColor = const Color(0xFFFEF9C3);
-        textColor = const Color(0xFFA16207);
-        break;
-
-      case 'PANNE':
-        backgroundColor = const Color(0xFFFEE2E2);
-        textColor = const Color(0xFFB91C1C);
-        break;
-
-      default:
-        backgroundColor = Colors.grey.shade200;
-        textColor = Colors.grey.shade700;
-    }
+    final (Color background, Color text) = switch (status) {
+      Report.statusPassage => (const Color(0xFFDCFCE7), const Color(0xFF166534)),
+      Report.statusComplet => (const Color(0xFFFFEDD5), const Color(0xFF9A3412)),
+      Report.statusRetard => (const Color(0xFFFEF9C3), const Color(0xFF854D0E)),
+      Report.statusPanne => (const Color(0xFFFEE2E2), const Color(0xFF991B1B)),
+      _ => (const Color(0xFFE2E8F0), const Color(0xFF334155)),
+    };
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 5,
-      ),
-
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: backgroundColor,
+        color: background,
         borderRadius: BorderRadius.circular(20),
       ),
-
       child: Text(
-        status.toUpperCase(),
-        style: TextStyle(
-          color: textColor,
-          fontSize: 11,
-          fontWeight: FontWeight.bold,
-        ),
+        status,
+        style: TextStyle(color: text, fontSize: 11, fontWeight: FontWeight.bold),
       ),
     );
   }
