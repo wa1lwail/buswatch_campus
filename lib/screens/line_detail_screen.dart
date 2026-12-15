@@ -56,9 +56,7 @@ class _LineDetailScreenState extends State<LineDetailScreen> {
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => const AddReportScreen(),
-        // L'écran de signalement peut lire l'id de la ligne ici.
-        settings: RouteSettings(arguments: widget.line.id),
+        builder: (_) => AddReportScreen(initialLineId: widget.line.id),
       ),
     );
     if (mounted) _load(); // nouvel ETA au retour
