@@ -34,6 +34,9 @@ class _AddReportScreenState extends State<AddReportScreen> {
 
   bool _loading = true;
   bool _publishing = false;
+  String? _spamMessage; // message anti-spam affiché sous le bouton
+
+  static const _blue = Color(0xFF1E3A8A);
 
   @override
   void initState() {
@@ -79,6 +82,7 @@ class _AddReportScreenState extends State<AddReportScreen> {
       _selectedLine = line;
       _selectedStop = null;
       _stops = [];
+      _spamMessage = null;
     });
 
     if (line == null || line.id == null) return;
@@ -121,9 +125,12 @@ class _AddReportScreenState extends State<AddReportScreen> {
       if (!mounted) return;
 
       if (wait != null) {
-        _showMessage(
-          'Réessayez dans ${wait.inSeconds + 1} s.',
-        );
+        final seconds = wait.inSeconds + 1;
+        setState(() {
+          _spamMessage =
+          'Vous avez déjà signalé un bus sur la ligne ${_selectedLine!.code}. '
+              'Réessayez dans ${seconds ~/ 60} min ${seconds % 60} s.';
+        });
         return;
       }
 
@@ -151,164 +158,171 @@ class _AddReportScreenState extends State<AddReportScreen> {
     }
   }
 
-  Widget _buildStatusChoice(String status) {
+  Widget _buildChoice(String label, bool selected, VoidCallback onTap) {
     return ChoiceChip(
-      label: Text(status),
-      selected: _selectedStatus == status,
-      onSelected: (selected) {
-        setState(() {
-          _selectedStatus = selected ? status : null;
-        });
-      },
+      label: Text(label),
+      selected: selected,
+      onSelected: (_) => onTap(),
+      selectedColor: _blue,
+      backgroundColor: Colors.white,
+      checkmarkColor: Colors.white,
+      labelStyle: TextStyle(
+        color: selected ? Colors.white : const Color(0xFF334155),
+        fontWeight: FontWeight.bold,
+      ),
+      side: BorderSide(color: selected ? _blue : const Color(0xFFCBD5E1)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     );
   }
 
-  Widget _buildCrowdChoice(int level, String label) {
-    return ChoiceChip(
-      label: Text(label),
-      selected: _selectedCrowdLevel == level,
-      onSelected: (selected) {
-        setState(() {
-          _selectedCrowdLevel = selected ? level : null;
-        });
-      },
+  Widget _buildStatusChoice(String status) => _buildChoice(
+    status,
+    _selectedStatus == status,
+        () => setState(() => _selectedStatus = status),
+  );
+
+  Widget _buildCrowdChoice(int level, String label) => _buildChoice(
+    label,
+    _selectedCrowdLevel == level,
+        () => setState(() => _selectedCrowdLevel = level),
+  );
+
+  Widget _buildLabel(String text) => Padding(
+    padding: const EdgeInsets.only(top: 20, bottom: 8),
+    child: Text(
+      text,
+      style: const TextStyle(
+        fontWeight: FontWeight.bold,
+        color: Color(0xFF475569),
+      ),
+    ),
+  );
+
+  InputDecoration _fieldDecoration(String hint) {
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: Color(0xFFCBD5E1), width: 1.5),
+    );
+    return InputDecoration(
+      hintText: hint,
+      filled: true,
+      fillColor: Colors.white,
+      border: border,
+      enabledBorder: border,
+      disabledBorder: border,
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
-        title: const Text('Nouveau signalement'),
+        backgroundColor: _blue,
+        foregroundColor: Colors.white,
+        title: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Signaler un bus', style: TextStyle(fontSize: 20)),
+            Text('4 choix rapides', style: TextStyle(fontSize: 12)),
+          ],
+        ),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _lines.isEmpty
           ? const Center(child: Text('Aucune ligne disponible'))
           : SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Ligne de bus',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-              ),
-            ),
-            const SizedBox(height: 8),
-
+            _buildLabel('① Ligne'),
             DropdownButtonFormField<BusLine>(
-              value: _selectedLine,
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                hintText: 'Choisir une ligne',
-              ),
+              initialValue: _selectedLine,
+              isExpanded: true,
+              decoration: _fieldDecoration('Choisir une ligne'),
               items: _lines.map((line) {
                 return DropdownMenuItem(
                   value: line,
-                  child: Text('${line.code} - ${line.name}'),
+                  child: Text('${line.code} · ${line.name}'),
                 );
               }).toList(),
               onChanged: _selectLine,
             ),
-
-            const SizedBox(height: 20),
-
-            const Text(
-              'Arrêt',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-              ),
-            ),
-            const SizedBox(height: 8),
-
+            _buildLabel('② Arrêt'),
             DropdownButtonFormField<BusStop>(
-              value: _selectedStop,
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                hintText: 'Choisir un arrêt',
-              ),
+              initialValue: _selectedStop,
+              isExpanded: true,
+              decoration: _fieldDecoration('Choisir un arrêt'),
               items: _stops.map((stop) {
                 return DropdownMenuItem(
                   value: stop,
-                  child: Text(stop.name),
+                  child: Text('${stop.stopOrder}. ${stop.name}'),
                 );
               }).toList(),
               onChanged: _selectedLine == null
                   ? null
-                  : (stop) {
-                setState(() {
-                  _selectedStop = stop;
-                });
-              },
+                  : (stop) => setState(() => _selectedStop = stop),
             ),
-
-            const SizedBox(height: 24),
-
-            const Text(
-              'État du bus',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-              ),
-            ),
-            const SizedBox(height: 10),
-
+            _buildLabel('③ État du bus'),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
-                _buildStatusChoice('PASSAGE'),
-                _buildStatusChoice('COMPLET'),
-                _buildStatusChoice('RETARD'),
-                _buildStatusChoice('PANNE'),
+                for (final status in Report.statuses)
+                  _buildStatusChoice(status),
               ],
             ),
-
-            const SizedBox(height: 24),
-
-            const Text(
-              'Niveau d’affluence',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-              ),
-            ),
-            const SizedBox(height: 10),
-
+            _buildLabel('④ Affluence'),
             Wrap(
               spacing: 8,
+              runSpacing: 8,
               children: [
-                _buildCrowdChoice(1, '1 - Faible'),
-                _buildCrowdChoice(2, '2 - Moyen'),
-                _buildCrowdChoice(3, '3 - Élevé'),
+                _buildCrowdChoice(1, '1 · Faible'),
+                _buildCrowdChoice(2, '2 · Moyenne'),
+                _buildCrowdChoice(3, '3 · Élevée'),
               ],
             ),
-
-            const SizedBox(height: 32),
-
+            const SizedBox(height: 28),
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed:
-                _publishing ? null : _publishReport,
-                icon: _publishing
-                    ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
+              height: 52,
+              child: FilledButton(
+                onPressed: _publishing ? null : _publishReport,
+                style: FilledButton.styleFrom(
+                  backgroundColor: _blue,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
                   ),
-                )
-                    : const Icon(Icons.send),
-                label: Text(
-                  _publishing ? 'Publication...' : 'Publier',
+                ),
+                child: Text(
+                  _publishing
+                      ? 'Publication...'
+                      : 'Publier le signalement',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),
+            if (_spamMessage != null)
+              Container(
+                width: double.infinity,
+                margin: const EdgeInsets.only(top: 16),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF7ED),
+                  border: Border.all(color: const Color(0xFFFDBA74)),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Text(
+                  '⏳ Anti-spam : $_spamMessage',
+                  style: const TextStyle(color: Color(0xFF9A3412)),
+                ),
+              ),
           ],
         ),
       ),
