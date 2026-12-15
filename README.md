@@ -29,7 +29,8 @@ L'objectif est de faciliter le suivi des transports et le partage d'informations
 - Dart
 - SQLite
 - sqflite
-- sqflite_common_ffi_web (configuration pour le Web)
+- intl
+- path
 
 ## 4. Architecture du projet
 
@@ -37,7 +38,8 @@ L'objectif est de faciliter le suivi des transports et le partage d'informations
 lib/
 ├── data/
 │   ├── bus_repository.dart
-│   └── db_helper.dart
+│   ├── db_helper.dart
+│   └── demo_seeder.dart
 ├── models/
 │   ├── bus_line.dart
 │   ├── bus_stop.dart
@@ -47,8 +49,16 @@ lib/
 │   ├── line_detail_screen.dart
 │   └── add_report_screen.dart
 ├── services/
-│   └── anti_spam_service.dart
+│   ├── anti_spam_service.dart
+│   └── eta_calculator.dart
+├── widgets/
+│   ├── line_card.dart
+│   ├── status_badge.dart
+│   └── stop_timeline_tile.dart
 └── main.dart
+
+test/
+└── eta_test.dart
 ```
 
 
@@ -56,7 +66,7 @@ lib/
 
 | Membre            | Partie | Responsabilités |
 |-------------------|---|---|
-| Wail Bartal       | P1 | Base de données SQLite, modèles, repository et calcul ETA |
+| Ouail Bartal      | P1 | Base de données SQLite, modèles, repository et calcul ETA |
 | Douaa Elberouhi   | P2 | Interface d'accueil et détails des lignes |
 | Ijlal Elhouloini  | P3 | Formulaire de signalement, service anti-spam et livrables |
 
@@ -87,22 +97,7 @@ Lancer l'application :
 flutter run
 ```
 
-## 7. Exécution sur Chrome
-
-Pour tester la version Web :
-
-```bash
-flutter run -d chrome
-```
-
-Pour tester la version de développement P3 avec la configuration SQLite Web :
-
-```bash
-dart run sqflite_common_ffi_web:setup
-flutter run -d chrome -t lib/main_test.dart
-```
-
-## 8. Génération de l'APK
+## 7. Génération de l'APK
 
 Pour générer la version Android Release :
 
@@ -116,7 +111,7 @@ Le fichier APK sera disponible dans :
 build/app/outputs/flutter-apk/app-release.apk
 ```
 
-## 9. Dépôt GitHub
+## 8. Dépôt GitHub
 
 Repository : https://github.com/wa1lwail/buswatch_campus
 
