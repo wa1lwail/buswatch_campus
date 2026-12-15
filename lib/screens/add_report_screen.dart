@@ -252,6 +252,7 @@ class _AddReportScreenState extends State<AddReportScreen> {
             ),
             _buildLabel('② Arrêt'),
             DropdownButtonFormField<BusStop>(
+              key: ValueKey(_selectedLine?.id),
               initialValue: _selectedStop,
               isExpanded: true,
               decoration: _fieldDecoration('Choisir un arrêt'),
